@@ -6,12 +6,12 @@
     "url": "https://github.com/FelixFangX/maptaste",
     "source": "github"
   },
-  "version": "0.0.2",
+  "version": "0.0.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "maptaste",
-      "version": "0.0.2",
+      "version": "0.0.3",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

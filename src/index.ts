@@ -1,7 +1,7 @@
 export { check, coverage, score, summarize } from './engine.js';
 export { rules } from './rules/index.js';
 export { packs } from './packs/index.js';
-export { tastes, tasteNames, packAlias, resolveTaste, tasteCatalog, tasteRules, signatureRamp } from './tastes.js';
+export { tastes, tasteNames, packAlias, resolveTaste, tasteCatalog, tasteDocument, tasteRules, signatureRamp } from './tastes.js';
 export { tasteSpecimen, defaultKnobs, knobsFor, rainbowScale, sequentialScale, sequentialScaleDark } from './specimens.js';
 export { scaffoldTaste, writeScaffold } from './scaffold.js';
 export type * from './types.js';

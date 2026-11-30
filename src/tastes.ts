@@ -259,20 +259,27 @@ export function tasteRules(taste: Taste): string {
   return `${parts.join(', ')}.`;
 }
 
+/** Tokens, composition caps, plate stage, and rules sentence for one taste. */
+export function tasteDocument(taste: Taste) {
+  return {
+    id: taste.id,
+    title: taste.title,
+    school: taste.school,
+    packAlias: taste.packAlias ?? null,
+    tokens: taste.tokens,
+    composition: taste.composition,
+    stage: taste.stage,
+    rules: tasteRules(taste),
+  };
+}
+
 export function tasteCatalog() {
   return tasteNames.map(id => {
     const taste = tastes[id];
     return {
-      id: taste.id,
-      title: taste.title,
-      school: taste.school,
+      ...tasteDocument(taste),
       summary: taste.summary,
       chips: taste.chips,
-      packAlias: taste.packAlias ?? null,
-      tokens: taste.tokens,
-      composition: taste.composition,
-      stage: taste.stage,
-      rules: tasteRules(taste),
     };
   });
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.3
+
+- Added spec-accurate `hsl()` / `hsla()` color parsing (legacy comma syntax and CSS Color 4 space/angle syntax) so real OpenFreeMap/MapTiler/OSM Liberty styles check cleanly instead of emitting `MT014` unresolved findings.
+- Added `taste_tokens`, `taste_example`, and `apply_taste` to the stdio MCP server (8 MCP tools total, aligned with CLI and `dashtaste`).
+- Added Official MCP Registry (`server.json`, `mcpName`) and Glama (`glama.json`) manifests, 1280×640 Before/After OG card & meta tags on `maptaste.ledring.dev`, above-the-fold README visuals, and `CONTRIBUTING.md` / `SECURITY.md`.
+
 ## 0.0.2
 
 - A named taste is a plate: which roads stay, the type, and how many labels. It is not only a color array.

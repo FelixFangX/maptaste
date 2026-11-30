@@ -1,6 +1,7 @@
 {
   "name": "maptaste",
   "version": "0.0.2",
+  "mcpName": "io.github.FelixFangX/maptaste",
   "description": "Named MapLibre tastes. Each school is a plate — roads, type, labels — not a shared palette.",
   "author": "Felix Fang (https://github.com/FelixFangX)",
   "license": "MIT",

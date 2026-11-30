@@ -1,0 +1,357 @@
+[
+  {
+    "id": "rainbow-choropleth",
+    "title": "Rainbow spectral choropleth",
+    "taste": "ink-paper",
+    "failureMode": "Six-hue spectral ramp obscures quantitative ordering on a print choropleth.",
+    "expectedRules": ["MT001", "MT006", "MT007"],
+    "style": {
+      "version": 8,
+      "name": "Slop: rainbow choropleth",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "districts": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#ebe7df" } },
+        {
+          "id": "choropleth",
+          "type": "fill",
+          "source": "districts",
+          "paint": {
+            "fill-color": [
+              "interpolate", ["linear"], ["get", "rate"],
+              0, "#d53e4f",
+              20, "#fc8d59",
+              40, "#fee08b",
+              60, "#abdda4",
+              80, "#66c2a5",
+              100, "#3288bd"
+            ]
+          }
+        },
+        {
+          "id": "district-labels",
+          "type": "symbol",
+          "source": "districts",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "openfreemap-hsl-harsh-fills",
+    "title": "OpenFreeMap hsl() harsh fills",
+    "taste": "ink-paper",
+    "failureMode": "Unrestrained high-saturation hsl() landuse and water fills copied verbatim from default vector basemaps.",
+    "expectedRules": ["MT006"],
+    "style": {
+      "version": 8,
+      "name": "Slop: OpenFreeMap hsl() harsh fills",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "openmaptiles": { "type": "vector", "url": "https://tiles.openfreemap.org/planet" }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "hsl(40, 22%, 90%)" } },
+        {
+          "id": "water",
+          "type": "fill",
+          "source": "openmaptiles",
+          "source-layer": "water",
+          "paint": { "fill-color": "hsl(210, 92%, 52%)" }
+        },
+        {
+          "id": "park",
+          "type": "fill",
+          "source": "openmaptiles",
+          "source-layer": "park",
+          "paint": { "fill-color": "hsl(138, 86%, 46%)" }
+        },
+        {
+          "id": "place-labels",
+          "type": "symbol",
+          "source": "openmaptiles",
+          "source-layer": "place",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "neon-dark-mode-oversaturation",
+    "title": "Neon dark-mode oversaturation",
+    "taste": "night-ops",
+    "failureMode": "Cyberpunk neon cyan and magenta fills on a dark operations canvas blow past night-ops saturation limits.",
+    "expectedRules": ["MT006"],
+    "style": {
+      "version": 8,
+      "name": "Slop: neon dark-mode oversaturation",
+      "metadata": { "maptaste:themes": ["dark"] },
+      "sources": {
+        "sectors": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#0b1014" } },
+        {
+          "id": "neon-zones",
+          "type": "fill",
+          "source": "sectors",
+          "paint": {
+            "fill-color": [
+              "interpolate", ["linear"], ["get", "load"],
+              0, "#00f5ff",
+              50, "#00ff88",
+              100, "#ff00d4"
+            ]
+          }
+        },
+        {
+          "id": "sector-labels",
+          "type": "symbol",
+          "source": "sectors",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Bold"], "text-size": 15 },
+          "paint": { "text-color": "#e7f6ec", "text-halo-color": "#0b1014", "text-halo-width": 1.5 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-label-halos-low-contrast",
+    "title": "Missing label halos and low contrast",
+    "taste": "ink-paper",
+    "failureMode": "Pale grey place labels without halos fail WCAG 4.5:1 contrast against the paper ground.",
+    "expectedRules": ["MT002"],
+    "style": {
+      "version": 8,
+      "name": "Slop: missing label halos / low contrast",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "places": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#ebe7df" } },
+        {
+          "id": "neighborhood-labels",
+          "type": "symbol",
+          "source": "places",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#9aa3ad" }
+        },
+        {
+          "id": "water-labels",
+          "type": "symbol",
+          "source": "places",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 12 },
+          "paint": { "text-color": "#8f98a0", "text-halo-color": "#d8d5cf", "text-halo-width": 1 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "label-overcrowding",
+    "title": "Label overcrowding",
+    "taste": "ink-paper",
+    "failureMode": "Ten competing symbol label layers crowd the plate past ink-paper's 8-layer density cap.",
+    "expectedRules": ["MT004"],
+    "style": {
+      "version": 8,
+      "name": "Slop: label overcrowding",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "places": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#ebe7df" } },
+        { "id": "lbl-country", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 16 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-state", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 15 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-city", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 14 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-town", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-suburb", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 12 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-quarter", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 12 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-poi-food", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 11 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-poi-shop", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 11 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-poi-transit", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 11 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } },
+        { "id": "lbl-poi-park", "type": "symbol", "source": "places", "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 11 }, "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 } }
+      ]
+    }
+  },
+  {
+    "id": "thick-roads",
+    "title": "Thick road strokes",
+    "taste": "ink-paper",
+    "failureMode": "Heavy 4.5px-7px arterial strokes overpower a print hairline plate capped at 1.25px.",
+    "expectedRules": ["MT009"],
+    "style": {
+      "version": 8,
+      "name": "Slop: thick roads",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "roads": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#ebe7df" } },
+        {
+          "id": "motorways",
+          "type": "line",
+          "source": "roads",
+          "paint": {
+            "line-color": "#1a2a4a",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 16, 7]
+          }
+        },
+        {
+          "id": "arterials",
+          "type": "line",
+          "source": "roads",
+          "paint": { "line-color": "#3d5f8a", "line-width": 4.5 }
+        },
+        {
+          "id": "place-labels",
+          "type": "symbol",
+          "source": "roads",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "unordered-scale-domain",
+    "title": "Unordered scale domain stops",
+    "taste": "civic",
+    "failureMode": "Interpolate stops decrease mid-ramp (0, 50, 25, 100), breaking MapLibre expression ordering.",
+    "expectedRules": ["MT015"],
+    "style": {
+      "version": 8,
+      "name": "Slop: unordered scale domain",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "tracts": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#f3f5f7" } },
+        {
+          "id": "tracts-fill",
+          "type": "fill",
+          "source": "tracts",
+          "paint": {
+            "fill-color": [
+              "interpolate", ["linear"], ["get", "density"],
+              0, "#f4f7fb",
+              50, "#a9c4e0",
+              25, "#6f9ac4",
+              100, "#1f4e79"
+            ]
+          }
+        },
+        {
+          "id": "tract-labels",
+          "type": "symbol",
+          "source": "tracts",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#1f2933", "text-halo-color": "#f3f5f7", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "excessive-fill-opacity-hillshade",
+    "title": "Excessive fill opacity on hillshade",
+    "taste": "terrain-quiet",
+    "failureMode": "Near-opaque landcover fill (0.96) smothers the underlying hillshade relief in terrain-quiet.",
+    "expectedRules": ["MT010"],
+    "style": {
+      "version": 8,
+      "name": "Slop: excessive fill opacity on hillshade",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "landcover": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#e4e0d8" } },
+        {
+          "id": "landcover-fill",
+          "type": "fill",
+          "source": "landcover",
+          "paint": {
+            "fill-color": [
+              "interpolate", ["linear"], ["get", "elevation"],
+              0, "#efe8dc",
+              500, "#c9cbb8",
+              1500, "#8b927c",
+              3000, "#5c6550"
+            ],
+            "fill-opacity": 0.96
+          }
+        },
+        {
+          "id": "peak-labels",
+          "type": "symbol",
+          "source": "landcover",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Regular"], "text-size": 13 },
+          "paint": { "text-color": "#2c3426", "text-halo-color": "#e4e0d8", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "missing-ground-background-contrast",
+    "title": "Missing ground and background contrast",
+    "taste": "night-ops",
+    "failureMode": "Bright paper background paired with pale night-ops ink destroys both dark-ground contract and label legibility.",
+    "expectedRules": ["MT005", "MT002"],
+    "style": {
+      "version": 8,
+      "name": "Slop: missing ground/background contrast",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "assets": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#f4f1ea" } },
+        {
+          "id": "asset-labels",
+          "type": "symbol",
+          "source": "assets",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Bold"], "text-size": 15 },
+          "paint": { "text-color": "#e7f6ec" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "mixed-typeface-discipline",
+    "title": "Mixed typeface discipline",
+    "taste": "ink-paper",
+    "failureMode": "Roman print plate mixes Bold and Italic font stacks across symbol layers.",
+    "expectedRules": ["MT013"],
+    "style": {
+      "version": 8,
+      "name": "Slop: mixed typeface discipline",
+      "metadata": { "maptaste:themes": ["light", "dark"] },
+      "sources": {
+        "places": { "type": "geojson", "data": { "type": "FeatureCollection", "features": [] } }
+      },
+      "layers": [
+        { "id": "background", "type": "background", "paint": { "background-color": "#ebe7df" } },
+        {
+          "id": "city-labels",
+          "type": "symbol",
+          "source": "places",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Bold"], "text-size": 15 },
+          "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 }
+        },
+        {
+          "id": "water-labels",
+          "type": "symbol",
+          "source": "places",
+          "layout": { "text-field": "{name}", "text-font": ["Noto Sans Italic"], "text-size": 13 },
+          "paint": { "text-color": "#1a2a4a", "text-halo-color": "#ebe7df", "text-halo-width": 1.25 }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,288 @@
+{
+  "kind": "deterministic-corpus",
+  "provesModelObedience": false,
+  "provesStyleSpecValidity": false,
+  "unsupported": [
+    "live model obedience",
+    "MapLibre GL style spec validation",
+    "runtime tile, glyph, or hillshade rendering"
+  ],
+  "slopCaught": 10,
+  "slopTotal": 10,
+  "tastesPassed": 6,
+  "tastesTotal": 6,
+  "meanSlopScore": 94.1,
+  "meanTasteScore": 100,
+  "scenarios": [
+    {
+      "id": "rainbow-choropleth",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "Rainbow spectral choropleth",
+      "expectedRules": [
+        "MT001",
+        "MT006",
+        "MT007"
+      ],
+      "firedRules": [
+        "MT001",
+        "MT006",
+        "MT007"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 84,
+      "blockingErrors": 1,
+      "unresolved": 0,
+      "summary": "1 errors, 2 warnings, 0 info"
+    },
+    {
+      "id": "openfreemap-hsl-harsh-fills",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "OpenFreeMap hsl() harsh fills",
+      "expectedRules": [
+        "MT006"
+      ],
+      "firedRules": [
+        "MT006"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 94,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 2 warnings, 0 info"
+    },
+    {
+      "id": "neon-dark-mode-oversaturation",
+      "kind": "slop",
+      "taste": "night-ops",
+      "title": "Neon dark-mode oversaturation",
+      "expectedRules": [
+        "MT006"
+      ],
+      "firedRules": [
+        "MT006"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "missing-label-halos-low-contrast",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "Missing label halos and low contrast",
+      "expectedRules": [
+        "MT002"
+      ],
+      "firedRules": [
+        "MT002"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 94,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 2 warnings, 0 info"
+    },
+    {
+      "id": "label-overcrowding",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "Label overcrowding",
+      "expectedRules": [
+        "MT004"
+      ],
+      "firedRules": [
+        "MT004"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "thick-roads",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "Thick road strokes",
+      "expectedRules": [
+        "MT009"
+      ],
+      "firedRules": [
+        "MT009"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "unordered-scale-domain",
+      "kind": "slop",
+      "taste": "civic",
+      "title": "Unordered scale domain stops",
+      "expectedRules": [
+        "MT015"
+      ],
+      "firedRules": [
+        "MT015"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "excessive-fill-opacity-hillshade",
+      "kind": "slop",
+      "taste": "terrain-quiet",
+      "title": "Excessive fill opacity on hillshade",
+      "expectedRules": [
+        "MT010"
+      ],
+      "firedRules": [
+        "MT010"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "missing-ground-background-contrast",
+      "kind": "slop",
+      "taste": "night-ops",
+      "title": "Missing ground and background contrast",
+      "expectedRules": [
+        "MT005",
+        "MT002"
+      ],
+      "firedRules": [
+        "MT002",
+        "MT005"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 87,
+      "blockingErrors": 1,
+      "unresolved": 0,
+      "summary": "1 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "mixed-typeface-discipline",
+      "kind": "slop",
+      "taste": "ink-paper",
+      "title": "Mixed typeface discipline",
+      "expectedRules": [
+        "MT013"
+      ],
+      "firedRules": [
+        "MT013"
+      ],
+      "missingRules": [],
+      "passed": true,
+      "score": 97,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 1 warnings, 0 info"
+    },
+    {
+      "id": "taste-ink-paper",
+      "kind": "taste-control",
+      "taste": "ink-paper",
+      "title": "Built-in taste specimen: ink-paper",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    },
+    {
+      "id": "taste-night-ops",
+      "kind": "taste-control",
+      "taste": "night-ops",
+      "title": "Built-in taste specimen: night-ops",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    },
+    {
+      "id": "taste-civic",
+      "kind": "taste-control",
+      "taste": "civic",
+      "title": "Built-in taste specimen: civic",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    },
+    {
+      "id": "taste-editorial",
+      "kind": "taste-control",
+      "taste": "editorial",
+      "title": "Built-in taste specimen: editorial",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    },
+    {
+      "id": "taste-cn-metro",
+      "kind": "taste-control",
+      "taste": "cn-metro",
+      "title": "Built-in taste specimen: cn-metro",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    },
+    {
+      "id": "taste-terrain-quiet",
+      "kind": "taste-control",
+      "taste": "terrain-quiet",
+      "title": "Built-in taste specimen: terrain-quiet",
+      "expectedRules": [],
+      "firedRules": [],
+      "missingRules": [],
+      "passed": true,
+      "score": 100,
+      "blockingErrors": 0,
+      "unresolved": 0,
+      "summary": "0 errors, 0 warnings, 0 info"
+    }
+  ]
+}

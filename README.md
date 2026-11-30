@@ -8,6 +8,7 @@ npx maptaste check style.json --taste ink-paper
 
 [![npm](https://img.shields.io/npm/v/maptaste)](https://www.npmjs.com/package/maptaste)
 [![demo](https://img.shields.io/badge/demo-maptaste.ledring.dev-555555)](https://maptaste.ledring.dev)
+[![Glama MCP server](https://glama.ai/mcp/servers/FelixFangX/maptaste/badges/score.svg)](https://glama.ai/mcp/servers/FelixFangX/maptaste)
 
 ![Before / After demo](docs/demo.gif)
 

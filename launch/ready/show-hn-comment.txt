@@ -1,0 +1,17 @@
+Hi HN. Coding agents can scaffold a MapLibre GL map in seconds, but they tend to ship the same default look everywhere: rainbow choropleths, low-contrast labels without halos, heavy road casings fighting the data, and ten competing text layers. None of that breaks JSON parsing or tests, so nothing pushes back.
+
+Maptaste (https://maptaste.ledring.dev) is a live WebGL studio plus a CLI/MCP style checker built to give agents (and humans) a small, checkable loop instead of one shared palette:
+
+1. Live WebGL studio (https://maptaste.ledring.dev): runs on OpenFreeMap vector tiles with no API key. Pick any of six schools, switch Before/After on real cities (San Francisco, Tokyo, 上海, 外滩, London, Paris, or any place name), drag classes/size/labels/stroke knobs, watch the live style score update alongside the map, and copy the resulting MapLibre style JSON.
+2. Six named tastes (`ink-paper`, `night-ops`, `civic`, `editorial`, `cn-metro`, `terrain-quiet`). Each taste is a plate, not just a color ramp: `ink-paper` (`--pack global`) is a flat print plate with hairline uncased roads and roman labels; `night-ops` extrudes buildings on a near-black ground with bold type and ≥7 label contrast; `editorial` strips the street network down to ≤2 line layers, ≤3 text layers, and one italic headline; `cn-metro` (`--pack cn`) hides minor streets for thick multi-line transit routes; `terrain-quiet` keeps muted ground and translucent fills (≤0.85 opacity) so hillshade reads.
+3. Static style checker: `npx maptaste check style.json --taste ink-paper` runs 15 rules (`MT001`–`MT015`). It parses hex, `rgb()`/`rgba()`, `hsl()`/`hsla()` (both comma and CSS Color 4 space syntax), and common named colors across `step`, `interpolate`, `interpolate-hcl`, `interpolate-lab`, `match`, and `case` outputs. Scores start at 100 (−10 error / −3 warn / −1 info), with `MT001` (rainbow choropleth) blocking in every taste.
+4. Agent loop: install the selector skill (`npx skills add FelixFangX/maptaste --skill maptaste`) or connect the stdio MCP server (`npx -y maptaste mcp`), which exposes 8 tools: `list_tastes`, `taste_tokens`, `taste_example`, `check_taste`, `apply_taste`, `validate_style`, `preview_place`, and `preview_info`.
+
+Part of a small taste family alongside its sibling dashtaste (https://github.com/FelixFangX/dashtaste · https://dashtaste.ledring.dev) for ECharts dashboards.
+
+Honest limits: these 15 rules are static heuristics over MapLibre style JSON, not a full MapLibre Style Spec validator. The checker never sees tile features, a legend, or a rendered framebuffer. Anything outside its readable subset — such as `oklch()`/`lab()`, data-driven `get`/`feature-state` color branches, or a missing background layer — emits `MT014` (`unresolved`) and shows up in `coverage.statement` rather than counting as a pass. Render the map before trusting a 100/100 score. v0.0.2, MIT, so thresholds can still move in 0.x releases.
+
+Repo: https://github.com/FelixFangX/maptaste
+npm: https://www.npmjs.com/package/maptaste
+
+Would love feedback from cartographers and MapLibre folks on rules that feel wrong, expression patterns worth supporting, or schools you'd want next.

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { check } from './engine.js';
 import { writeScaffold } from './scaffold.js';
 import { tasteSpecimen } from './specimens.js';
-import { isTaste, packAlias, tasteCatalog, tasteNames, tastes, tasteRules, type Taste } from './tastes.js';
+import { isTaste, packAlias, tasteCatalog, tasteDocument, tasteNames, tastes, type Taste } from './tastes.js';
 import type { Finding, TasteName } from './types.js';
 
 const usage = [
@@ -57,14 +57,7 @@ function printTastes(format: 'json' | 'text') {
 }
 
 function printTokens(format: 'json' | 'text', taste?: Taste) {
-  const rows = (taste ? [taste] : tasteNames.map(id => tastes[id])).map(item => ({
-    id: item.id,
-    title: item.title,
-    school: item.school,
-    packAlias: item.packAlias ?? null,
-    tokens: item.tokens,
-    rules: tasteRules(item),
-  }));
+  const rows = (taste ? [taste] : tasteNames.map(id => tastes[id])).map(tasteDocument);
   if (format === 'json') return JSON.stringify(taste ? rows[0] : rows, null, 2);
   return rows.map(item => [
     item.id,

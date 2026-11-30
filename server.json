@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.FelixFangX/maptaste",
+  "description": "Named MapLibre tastes: lint styles with 15 rules, get tokens/examples, and preview places.",
+  "repository": {
+    "url": "https://github.com/FelixFangX/maptaste",
+    "source": "github"
+  },
+  "version": "0.0.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "maptaste",
+      "version": "0.0.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "registryBaseUrl": "https://registry.npmjs.org"
+    }
+  ],
+  "title": "MapTaste",
+  "websiteUrl": "https://maptaste.ledring.dev"
+}

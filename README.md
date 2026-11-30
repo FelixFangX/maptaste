@@ -187,8 +187,11 @@ Cursor or Claude Desktop:
 
 `maptaste-mcp` is the same server (`npx -y --package maptaste maptaste-mcp`). From a checkout: `pnpm install && pnpm build`, then `node dist/cli.js mcp` or `node dist/mcp/server.js`.
 
-- `list_tastes` returns the catalog: id, school, tokens, composition, and the rules sentence.
+- `list_tastes` returns the catalog: id, school, tokens, composition, stage, and the rules sentence.
+- `taste_tokens` takes `{ "taste": "<name>" }` and returns that school's tokens, composition caps, plate stage, and rules sentence (same payload as `maptaste tokens --taste <name> --format json`).
+- `taste_example` takes `{ "taste": "<name>" }` and returns a clean MapLibre style scoring 100 under that school (same payload as `maptaste example --taste <name>`).
 - `check_taste` takes `{ "style": {} }` or `{ "styleJson": "..." }`, plus optional `taste` and `pack`. The default taste is `ink-paper`.
+- `apply_taste` takes `{ "taste": "<name>" }` and optional `out`; returns the `<taste>.tokens.json` and `<taste>.style.json` bodies, and writes them to `out` when provided (same as `maptaste apply --taste <name>`).
 - `validate_style` checks for an object with `version` and a `layers` array.
 - `preview_place` takes `place` or `ll` (`lng,lat`), and optional `zoom`, `mode` (`before` or `after`), `theme` (`light` or `dark`), `taste`, and `lang`. It returns a `https://maptaste.ledring.dev/` URL. A name is resolved in the browser, so `center` is null until then.
 - `preview_info` points at the local showcase: `cd showcase && pnpm install && pnpm dev`.

@@ -1,0 +1,6 @@
+Agents keep shipping rainbow MapLibre maps with 10 competing label layers.
+
+maptaste: 6 cartographic plates, 15 rules (MT001–MT015), 8 MCP tools, and a live WebGL studio (no API key). Sibling to dashtaste.
+
+https://maptaste.ledring.dev
+https://github.com/FelixFangX/maptaste

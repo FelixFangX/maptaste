@@ -23,6 +23,7 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "node scripts/run-eval.mjs",
     "prepublishOnly": "pnpm build",
     "deploy": "pnpm --dir showcase build && npx wrangler@4 deploy",
     "deploy:preview": "pnpm --dir showcase build && npx wrangler@4 deploy --env preview"

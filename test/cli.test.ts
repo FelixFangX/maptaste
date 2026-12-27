@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -63,6 +63,70 @@ it('returns correct CLI exit codes and JSON', async () => {
  expect(unsupportedBody.coverage.unresolved).toBeGreaterThan(0);
  expect(run(['check','test/fixtures/good-style.json','--pack','cn']).status).toBe(0);
  expect(run(['mcp','--extra']).status).toBe(2);
+
+ // `maptaste fix` CLI tests
+ const fixDir = mkdtempSync(join(tmpdir(), 'maptaste-fix-'));
+ try {
+  const fixedJson = run(['fix', 'test/fixtures/bad-style.json', '--taste', 'ink-paper', '--format', 'json']);
+  expect(fixedJson.status).toBe(0);
+  const fixPayload = JSON.parse(fixedJson.stdout);
+  expect(fixPayload.before.coverage.blockingErrors).toBe(1);
+  expect(fixPayload.after.coverage.blockingErrors).toBe(0);
+  expect(fixPayload.after.score).toBeGreaterThan(fixPayload.before.score);
+  expect(fixPayload.applied.length).toBeGreaterThan(0);
+
+  const fixedText = run(['fix', 'test/fixtures/tastes/rainbow.json', '--taste', 'civic']);
+  expect(fixedText.status).toBe(0);
+  expect(fixedText.stdout).toContain('FIXED MT001');
+  expect(fixedText.stdout).toContain('Score:');
+
+  const copyPath = join(fixDir, 'style.json');
+  copyFileSync('test/fixtures/tastes/rainbow.json', copyPath);
+  const writtenInPlace = run(['fix', copyPath, '--taste', 'civic', '--write', '--format', 'json']);
+  expect(writtenInPlace.status).toBe(0);
+  expect(JSON.parse(writtenInPlace.stdout).wrote).toBe(copyPath);
+  expect(run(['check', copyPath, '--taste', 'civic']).status).toBe(0);
+
+  const outStylePath = join(fixDir, 'fixed-out.json');
+  const writtenOut = run(['fix', 'test/fixtures/tastes/rainbow.json', '--taste', 'ink-paper', '--out', outStylePath]);
+  expect(writtenOut.status).toBe(0);
+  expect(run(['check', outStylePath, '--taste', 'ink-paper']).status).toBe(0);
+  expect(run(['fix', copyPath, '--write', '--out', outStylePath]).status).toBe(2);
+
+  // `maptaste classify` CLI tests
+  const clsCsv = run(['classify', '--values', '1,2,3,50,51,52,200,201,202', '--method', 'jenks', '--classes', '3', '--taste', 'civic', '--property', 'rate', '--format', 'json']);
+  expect(clsCsv.status).toBe(0);
+  const clsPayload = JSON.parse(clsCsv.stdout);
+  expect(clsPayload.breaks).toEqual([50, 200]);
+  expect(clsPayload.taste).toBe('civic');
+  expect(clsPayload.property).toBe('rate');
+  expect(clsPayload.expression[0]).toBe('case');
+
+  const clsText = run(['classify', '--values', '1,2,3,50,51,52', '--classes', '2']);
+  expect(clsText.status).toBe(0);
+  expect(clsText.stdout).toContain('Taste: ink-paper');
+  expect(clsText.stdout).toContain('Expression:');
+
+  const geoPath = join(fixDir, 'tracts.geojson');
+  writeFileSync(geoPath, JSON.stringify({
+   type: 'FeatureCollection',
+   features: [
+    { type: 'Feature', properties: { pop: 10 }, geometry: null },
+    { type: 'Feature', properties: { pop: 20 }, geometry: null },
+    { type: 'Feature', properties: { pop: 30 }, geometry: null },
+    { type: 'Feature', properties: { pop: 400 }, geometry: null },
+    { type: 'Feature', properties: { pop: null }, geometry: null },
+   ],
+  }));
+  const clsGeo = run(['classify', geoPath, '--property', 'pop', '--classes', '2', '--format', 'json']);
+  expect(clsGeo.status).toBe(0);
+  expect(JSON.parse(clsGeo.stdout).stats.count).toBe(4);
+  expect(run(['classify']).status).toBe(2);
+  expect(run(['classify', '--values', '1,2', '--method', 'invalid']).status).toBe(2);
+ } finally {
+  rmSync(fixDir, { recursive: true, force: true });
+ }
+
  const mcp = spawn(process.execPath, ['dist/cli.js', 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
  let stderr = '';
  mcp.stderr?.on('data', chunk => { stderr += String(chunk); });

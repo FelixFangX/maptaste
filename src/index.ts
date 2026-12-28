@@ -1,4 +1,6 @@
 export { check, coverage, score, summarize } from './engine.js';
+export { fixTaste } from './fix.js';
+export { classifyChoropleth, sampleTasteRamp } from './classify.js';
 export { rules } from './rules/index.js';
 export { packs } from './packs/index.js';
 export { tastes, tasteNames, packAlias, resolveTaste, tasteCatalog, tasteDocument, tasteRules, signatureRamp } from './tastes.js';
@@ -8,3 +10,5 @@ export type * from './types.js';
 export type { PackName } from './packs/index.js';
 export type { Taste, TasteTokens, TasteComposition, TasteStage, RoadGrammar, TypeGrammar } from './tastes.js';
 export type { TasteKnobs, SpecimenKind } from './specimens.js';
+export type { FixChange, FixResult } from './fix.js';
+export type { ClassificationMethod, ClassifyOptions, ChoroplethBin, ClassifyStats, ClassifyResult } from './classify.js';

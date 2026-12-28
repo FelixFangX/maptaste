@@ -1,4 +1,6 @@
+import { classifyChoropleth, type ClassificationMethod } from '../classify.js';
 import { check } from '../engine.js';
+import { fixTaste } from '../fix.js';
 import { buildPreviewUrl, type PreviewArgs } from '../preview-url.js';
 import { object } from '../rules/utils.js';
 import { scaffoldTaste, writeScaffold } from '../scaffold.js';
@@ -61,6 +63,39 @@ export const mcpTools = [
     },
   },
   {
+    name: 'fix_taste',
+    description: 'Deterministically auto-fix safe mechanical MapLibre style violations (rainbow/oversaturated choropleths, ground luminance, fill opacity, line weight, line hues, label contrast, unsorted/out-of-range scale domains) for one named taste without fabricating data or deleting layers. Returns { style, applied, before, after, taste }.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        style: { type: 'object' },
+        styleJson: { type: 'string' },
+        taste: { type: 'string', enum: tasteEnum },
+        pack: { type: 'string', enum: ['global', 'cn'] },
+      },
+      anyOf: [{ required: ['style'] }, { required: ['styleJson'] }],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'classify_choropleth',
+    description: 'Deterministically classify numeric values into choropleth bins (jenks, quantile, or equal), compute summary stats and outlier/skewness warnings, assign colors from a named taste ramp, and emit ready-to-use MapLibre `step` and null-safe `case` expressions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        values: { type: 'array', items: { type: 'number' }, minItems: 1 },
+        method: { type: 'string', enum: ['jenks', 'quantile', 'equal'] },
+        classes: { type: 'number', minimum: 2, maximum: 9 },
+        taste: { type: 'string', enum: tasteEnum },
+        pack: { type: 'string', enum: ['global', 'cn'] },
+        property: { type: 'string', minLength: 1 },
+        noDataColor: { type: 'string', minLength: 1 },
+      },
+      required: ['values'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'apply_taste',
     description: 'Return the <taste>.tokens.json and <taste>.style.json bodies for one taste. Pass `out` to also write those files, same as `maptaste apply --taste <name>`.',
     inputSchema: {
@@ -110,6 +145,23 @@ function requireTaste(value: unknown): TasteName {
   return value;
 }
 
+function styleFrom(args: Record<string, unknown>): Record<string, unknown> {
+  if (args.style !== undefined) return args.style as Record<string, unknown>;
+  if (typeof args.styleJson === 'string') return JSON.parse(args.styleJson) as Record<string, unknown>;
+  throw new Error('style or styleJson is required');
+}
+
+function tastePackOptions(args: Record<string, unknown>): { taste?: TasteName; pack?: 'global' | 'cn' } {
+  const taste = typeof args.taste === 'string' && isTaste(args.taste) ? args.taste : undefined;
+  const pack = args.pack === 'global' || args.pack === 'cn' ? args.pack : undefined;
+  if (args.taste !== undefined && !taste) throw new Error('Unknown taste');
+  if (args.pack !== undefined && !pack) throw new Error('Unknown pack');
+  return {
+    ...(taste ? { taste } : {}),
+    ...(pack ? { pack } : {}),
+  };
+}
+
 /** Run one MCP tool. Throws on unknown tools and invalid arguments. */
 export async function callTool(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
   switch (name) {
@@ -119,14 +171,30 @@ export async function callTool(name: string, args: Record<string, unknown> = {})
       return tasteDocument(tastes[requireTaste(args.taste)]);
     case 'taste_example':
       return tasteSpecimen(requireTaste(args.taste));
-    case 'check_taste': {
-      const taste = typeof args.taste === 'string' && isTaste(args.taste) ? args.taste : undefined;
-      const pack = args.pack === 'global' || args.pack === 'cn' ? args.pack : undefined;
-      if (args.taste !== undefined && !taste) throw new Error('Unknown taste');
-      if (args.pack !== undefined && !pack) throw new Error('Unknown pack');
-      return check((args.style ?? JSON.parse(String(args.styleJson))) as Record<string, unknown>, {
-        ...(taste ? { taste: taste as TasteName } : {}),
-        ...(pack ? { pack } : {}),
+    case 'check_taste':
+      return check(styleFrom(args), tastePackOptions(args));
+    case 'fix_taste':
+      return fixTaste(styleFrom(args), tastePackOptions(args));
+    case 'classify_choropleth': {
+      const tp = tastePackOptions(args);
+      if (args.method !== undefined && args.method !== 'jenks' && args.method !== 'quantile' && args.method !== 'equal') {
+        throw new Error(`Unknown classification method: ${String(args.method)}`);
+      }
+      if (args.classes !== undefined && (typeof args.classes !== 'number' || !Number.isFinite(args.classes))) {
+        throw new Error('classes must be a finite number');
+      }
+      if (args.property !== undefined && (typeof args.property !== 'string' || !args.property.trim())) {
+        throw new Error('property must be a non-empty string');
+      }
+      if (args.noDataColor !== undefined && (typeof args.noDataColor !== 'string' || !args.noDataColor.trim())) {
+        throw new Error('noDataColor must be a non-empty string');
+      }
+      return classifyChoropleth(args.values as number[], {
+        ...tp,
+        ...(args.method !== undefined ? { method: args.method as ClassificationMethod } : {}),
+        ...(args.classes !== undefined ? { classes: args.classes } : {}),
+        ...(args.property !== undefined ? { property: args.property } : {}),
+        ...(args.noDataColor !== undefined ? { noDataColor: args.noDataColor } : {}),
       });
     }
     case 'apply_taste': {

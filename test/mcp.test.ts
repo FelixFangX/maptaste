@@ -9,12 +9,14 @@ import { tasteSpecimen } from '../src/specimens.js';
 import { tasteDocument, tasteNames, tastes } from '../src/tastes.js';
 
 describe('MCP tools', () => {
-  it('registers all 8 tools with dashtaste parity plus map preview and validation', () => {
+  it('registers all 10 tools including fix_taste and classify_choropleth', () => {
     expect(mcpTools.map((tool) => tool.name)).toEqual([
       'list_tastes',
       'taste_tokens',
       'taste_example',
       'check_taste',
+      'fix_taste',
+      'classify_choropleth',
       'apply_taste',
       'validate_style',
       'preview_place',
@@ -112,6 +114,54 @@ describe('MCP tools', () => {
     await expect(callTool('apply_taste', { taste: 'ink-paper', out: '   ' })).rejects.toThrow(/out must be a directory/);
   });
 
+  it('fix_taste mechanically repairs rainbow styles and accepts styleJson', async () => {
+    const rainbow = tasteSpecimen('rainbow');
+    const fixed = (await callTool('fix_taste', {
+      taste: 'ink-paper',
+      styleJson: JSON.stringify(rainbow),
+    })) as {
+      taste: string;
+      applied: { ruleId: string }[];
+      before: { score: number; coverage: { blockingErrors: number } };
+      after: { score: number; coverage: { blockingErrors: number } };
+      style: Record<string, unknown>;
+    };
+    expect(fixed.taste).toBe('ink-paper');
+    expect(fixed.before.coverage.blockingErrors).toBe(1);
+    expect(fixed.after.coverage.blockingErrors).toBe(0);
+    expect(fixed.after.score).toBe(100);
+    expect(fixed.applied.some(c => c.ruleId === 'MT001')).toBe(true);
+    await expect(callTool('fix_taste', { taste: 'ink-paper' })).rejects.toThrow(/style or styleJson is required/);
+    await expect(callTool('fix_taste', { taste: 'unknown', style: rainbow })).rejects.toThrow(/Unknown taste/);
+  });
+
+  it('classify_choropleth returns breaks, bins, stats, and MapLibre expressions', async () => {
+    const payload = (await callTool('classify_choropleth', {
+      values: [1, 2, 3, 50, 51, 52, 200, 201, 202],
+      method: 'jenks',
+      classes: 3,
+      taste: 'civic',
+      property: 'density',
+    })) as {
+      taste: string;
+      method: string;
+      classes: number;
+      breaks: number[];
+      bins: { count: number }[];
+      stepExpression: unknown[];
+      expression: unknown[];
+    };
+    expect(payload.taste).toBe('civic');
+    expect(payload.method).toBe('jenks');
+    expect(payload.classes).toBe(3);
+    expect(payload.breaks).toEqual([50, 200]);
+    expect(payload.bins.map(b => b.count)).toEqual([3, 3, 3]);
+    expect(payload.stepExpression[0]).toBe('step');
+    expect(payload.expression[0]).toBe('case');
+    await expect(callTool('classify_choropleth', { values: [1, 2], method: 'bad' })).rejects.toThrow(/Unknown classification method/);
+    await expect(callTool('classify_choropleth', { values: [] })).rejects.toThrow(/at least one finite number/);
+  });
+
   it('answers tools/list and tool calls over MCP stdio', async () => {
     execFileSync('pnpm', ['build']);
     const child = spawn(process.execPath, ['dist/cli.js', 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -136,6 +186,8 @@ describe('MCP tools', () => {
         'taste_tokens',
         'taste_example',
         'check_taste',
+        'fix_taste',
+        'classify_choropleth',
         'apply_taste',
         'validate_style',
         'preview_place',
@@ -168,6 +220,24 @@ describe('MCP tools', () => {
       });
       expect(badRes.result?.isError).toBe(true);
       expect(badRes.result?.content?.[0]?.text).toContain('Unknown taste: unknown-school');
+
+      const fixRes = await call(6, {
+        jsonrpc: '2.0', id: 6, method: 'tools/call',
+        params: { name: 'fix_taste', arguments: { taste: 'ink-paper', style: tasteSpecimen('rainbow') } },
+      });
+      expect(fixRes.result?.isError).not.toBe(true);
+      const fixBody = JSON.parse(fixRes.result?.content?.[0]?.text ?? '{}') as { after: { score: number }; applied: unknown[] };
+      expect(fixBody.after.score).toBe(100);
+      expect(fixBody.applied.length).toBeGreaterThan(0);
+
+      const classifyRes = await call(7, {
+        jsonrpc: '2.0', id: 7, method: 'tools/call',
+        params: { name: 'classify_choropleth', arguments: { values: [1, 2, 3, 50, 51, 52], classes: 2, taste: 'ink-paper' } },
+      });
+      expect(classifyRes.result?.isError).not.toBe(true);
+      const classifyBody = JSON.parse(classifyRes.result?.content?.[0]?.text ?? '{}') as { breaks: number[]; expression: unknown[] };
+      expect(classifyBody.breaks).toEqual([50]);
+      expect(classifyBody.expression[0]).toBe('case');
     } finally {
       child.kill();
     }

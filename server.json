@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.FelixFangX/maptaste",
-  "description": "Named MapLibre tastes: lint styles with 15 rules, get tokens/examples, and preview places.",
+  "description": "Named MapLibre tastes: check & auto-fix styles across 15 rules, classify choropleth bins, get tokens/examples, and preview places.",
   "repository": {
     "url": "https://github.com/FelixFangX/maptaste",
     "source": "github"
   },
-  "version": "0.0.3",
+  "version": "0.1.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "maptaste",
-      "version": "0.0.3",
+      "version": "0.1.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -126,6 +126,76 @@
           <textarea id="specimen-json" spellcheck="false" aria-label="Style specimen JSON, not drawn on the map"></textarea>
         </div>
       </section>
+      <section id="toolkit" aria-labelledby="toolkit-title">
+        <div class="toolkit-heading">
+          <p class="eyebrow">CLI &amp; MCP · v0.1.0</p>
+          <h2 id="toolkit-title">Autofix &amp; choropleth binning</h2>
+          <p class="specimen-note">Deterministic repairs and statistical class breaks for the selected taste — running live in this page using the same engine as the CLI and MCP server.</p>
+        </div>
+        <div class="toolkit-grid">
+          <article class="toolkit-card" aria-labelledby="fix-title">
+            <div class="toolkit-card-head">
+              <div>
+                <p class="check-kicker">maptaste fix · fix_taste</p>
+                <h3 id="fix-title">Deterministic autofix</h3>
+              </div>
+              <div class="score-shift" aria-label="Score before and after autofix">
+                <span id="fix-before-score">—</span>
+                <span class="score-arrow" aria-hidden="true">→</span>
+                <strong id="fix-after-score">—</strong>
+                <span class="score-denom">/100</span>
+              </div>
+            </div>
+            <p class="toolkit-sub">Real output on <code>test/fixtures/bad-style.json</code> · <span id="fix-count">—</span></p>
+            <div class="compare-pair">
+              <div class="compare-col">
+                <span class="mini-label">Before · rainbow slop</span>
+                <div id="fix-before-ramp" class="bars" aria-label="Before fill color ramp"></div>
+                <span id="fix-before-label" class="label-chip"></span>
+              </div>
+              <div class="compare-col">
+                <span class="mini-label">After · taste plate</span>
+                <div id="fix-after-ramp" class="bars" aria-label="After fill color ramp"></div>
+                <span id="fix-after-label" class="label-chip"></span>
+              </div>
+            </div>
+            <ol id="fix-changes" class="fix-list"></ol>
+            <p class="toolkit-cmd"><code id="fix-cmd">npx maptaste fix style.json --taste ink-paper --write</code></p>
+          </article>
+          <article class="toolkit-card" aria-labelledby="classify-title">
+            <div class="toolkit-card-head">
+              <div>
+                <p class="check-kicker">maptaste classify · classify_choropleth</p>
+                <h3 id="classify-title">Choropleth binning</h3>
+              </div>
+              <div class="classify-controls">
+                <div class="fixture-control" role="group" aria-label="Classification method">
+                  <button type="button" data-classify-method="jenks" aria-pressed="true">Jenks</button>
+                  <button type="button" data-classify-method="quantile" aria-pressed="false">Quantile</button>
+                  <button type="button" data-classify-method="equal" aria-pressed="false">Equal</button>
+                </div>
+                <div class="fixture-control" role="group" aria-label="Class count">
+                  <button type="button" data-classify-classes="4" aria-pressed="false">4</button>
+                  <button type="button" data-classify-classes="5" aria-pressed="true">5</button>
+                  <button type="button" data-classify-classes="6" aria-pressed="false">6</button>
+                </div>
+              </div>
+            </div>
+            <p id="classify-stats" class="toolkit-sub"></p>
+            <div id="classify-ramp" class="bars" aria-label="Classified taste ramp"></div>
+            <ol id="classify-bins" class="bin-list"></ol>
+            <p id="classify-warnings" class="classify-warn" hidden></p>
+            <div class="expr-box">
+              <div class="expr-head">
+                <span class="mini-label">MapLibre step expression</span>
+                <button id="copy-classify" type="button">Copy</button>
+              </div>
+              <pre><code id="classify-expr"></code></pre>
+            </div>
+            <p class="toolkit-cmd"><code id="classify-cmd">npx maptaste classify data.geojson --property density --method jenks --classes 5 --taste ink-paper</code></p>
+          </article>
+        </div>
+      </section>
       <footer><span>A little perspective changes everything.</span><span>Built with MapLibre</span></footer>
     </main>
   </div>

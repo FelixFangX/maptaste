@@ -1,9 +1,11 @@
 # Agents ship the same default MapLibre look everywhere.
 
-Pick one named taste, check a MapLibre style against that school, and use its tokens. Not one shared palette.
+Pick one named taste, check and auto-fix a MapLibre style against that school, and classify choropleth bins with its tokens. Not one shared palette.
 
 ```sh
 npx maptaste check style.json --taste ink-paper
+npx maptaste fix style.json --taste ink-paper --write
+npx maptaste classify data.geojson --property density --method jenks --classes 5 --taste ink-paper
 ```
 
 [![npm](https://img.shields.io/npm/v/maptaste)](https://www.npmjs.com/package/maptaste)
@@ -100,6 +102,65 @@ const result = check({ version: 8, layers: [] }, { taste: 'civic' });
 
 `{ pack: 'global' }` checks `ink-paper`. `{ pack: 'cn' }` checks `cn-metro`.
 
+## Autofix
+
+Deterministically repair mechanical taste violations — rainbow or oversaturated choropleths (`MT001`, `MT006`, `MT007`), ground luminance (`MT005`), label contrast (`MT002`), line weight & hues (`MT009`, `MT011`), hillshade fill opacity (`MT010`), and unsorted/out-of-range scale domains (`MT015`) — without fabricating data or deleting layers.
+
+```sh
+npx maptaste fix style.json --taste ink-paper --write
+npx maptaste fix style.json --taste night-ops --out fixed.json
+npx maptaste fix style.json --taste civic --format json
+```
+
+On `test/fixtures/bad-style.json`, `maptaste fix` lifts the score from `50/100` to `96/100` (0 blocking errors):
+
+```text
+FIXED MT001 layers[1].paint.fill-color: replaced rainbow choropleth ramp with ink-paper sequential ramp (6 colors)
+FIXED MT002 layers[2].paint: set text-color to #1a2a4a and text-halo-color to #ebe7df for ink-paper contrast
+…
+Taste: ink-paper
+Fixed: 11
+Score: 50/100 -> 96/100 — 0 errors, 1 warnings, 1 info
+Coverage: No blocking taste errors. Unresolved values: 0. Not a MapLibre style validation.
+```
+
+```ts
+import { fixTaste } from 'maptaste';
+
+const { style, applied, before, after } = fixTaste(rawStyle, { taste: 'ink-paper' });
+```
+
+## Choropleth binning
+
+Classify numeric arrays, object arrays, or GeoJSON `FeatureCollection` properties using **Fisher-Jenks natural breaks** (`jenks`), **Quantile** (`quantile`), or **Equal interval** (`equal`), sample a taste's sequential ramp, and emit ready-to-paste MapLibre `step` and null-safe `case` expressions.
+
+```sh
+npx maptaste classify data.geojson --property density --method jenks --classes 5 --taste ink-paper
+npx maptaste classify --values 4,8,12,15,22,29,41,58,95,140,210,380 --method jenks --classes 5 --taste ink-paper --property density
+npx maptaste classify --values 4,8,12,15,22,29,41,58,95,140,210,380 --method quantile --classes 5 --taste civic --format json
+```
+
+```text
+Taste: ink-paper | Method: jenks | Classes: 5 | Property: density
+Stats: n=12 unique=12 min=4 median=35 max=380 skewness=1.7351
+  [4, 41)  n=6  #e4eaf2
+  [41, 95)  n=2  #c5d4e6
+  [95, 210)  n=2  #6d8fb8
+  [210, 380)  n=1  #3d5f8a
+  [380, 380]  n=1  #1a2a4a
+WARN: Heavy-tailed distribution (skewness 1.735); equal intervals may compress most features into one bin — prefer jenks or quantile.
+Expression: ["case",["==",["get","density"],null],"#f0ede7",["step",["get","density"],"#e4eaf2",41,"#c5d4e6",95,"#6d8fb8",210,"#3d5f8a",380,"#1a2a4a"]]
+```
+
+```ts
+import { classifyChoropleth } from 'maptaste';
+
+const { breaks, bins, stepExpression, expression, warnings } = classifyChoropleth(
+  [4, 8, 12, 15, 22, 29, 41, 58, 95, 140, 210, 380],
+  { method: 'jenks', classes: 5, taste: 'ink-paper', property: 'density' },
+);
+```
+
 ## Skills
 
 ```sh
@@ -155,7 +216,7 @@ Presets: San Francisco, Tokyo, 上海, 外滩, London, Paris. Other place names 
 - https://maptaste.ledring.dev/?ll=139.7671,35.6812&place=Tokyo
 - https://maptaste.ledring.dev/?place=Paris&lang=zh
 
-Try check runs this same `check` against the selected taste, on the rainbow fixture, that taste's specimen, or style JSON you paste. Copy style copies the current city and camera as MapLibre style JSON.
+Try check runs this same `check` against the selected taste, on the rainbow fixture, that taste's specimen, or style JSON you paste. Below the specimen, the **Autofix & choropleth binning** panel runs `fixTaste` and `classifyChoropleth` live in the browser for the selected taste. Copy style copies the current city and camera as MapLibre style JSON.
 
 ```sh
 cd showcase
@@ -167,7 +228,7 @@ Deploy stays on Wrangler: `pnpm deploy` builds the showcase and runs `wrangler d
 
 ## MCP
 
-Published as `maptaste@0.0.2`.
+Published as `maptaste@0.1.0` (10 stdio MCP tools).
 
 ```sh
 npx -y maptaste mcp
@@ -192,12 +253,14 @@ Cursor or Claude Desktop:
 - `taste_tokens` takes `{ "taste": "<name>" }` and returns that school's tokens, composition caps, plate stage, and rules sentence (same payload as `maptaste tokens --taste <name> --format json`).
 - `taste_example` takes `{ "taste": "<name>" }` and returns a clean MapLibre style scoring 100 under that school (same payload as `maptaste example --taste <name>`).
 - `check_taste` takes `{ "style": {} }` or `{ "styleJson": "..." }`, plus optional `taste` and `pack`. The default taste is `ink-paper`.
+- `fix_taste` takes `{ "style": {} }` or `{ "styleJson": "..." }`, plus optional `taste` and `pack`; deterministically repairs safe mechanical violations and returns `{ style, applied, before, after, taste }`.
+- `classify_choropleth` takes `{ "values": [...] }`, plus optional `method` (`jenks` | `quantile` | `equal`), `classes` (2–9), `taste`, `pack`, `property`, and `noDataColor`; returns bins, stats, warnings, sampled taste ramp colors, and MapLibre `step` / null-safe `case` expressions.
 - `apply_taste` takes `{ "taste": "<name>" }` and optional `out`; returns the `<taste>.tokens.json` and `<taste>.style.json` bodies, and writes them to `out` when provided (same as `maptaste apply --taste <name>`).
 - `validate_style` checks for an object with `version` and a `layers` array.
 - `preview_place` takes `place` or `ll` (`lng,lat`), and optional `zoom`, `mode` (`before` or `after`), `theme` (`light` or `dark`), `taste`, and `lang`. It returns a `https://maptaste.ledring.dev/` URL. A name is resolved in the browser, so `center` is null until then.
 - `preview_info` points at the local showcase: `cd showcase && pnpm install && pnpm dev`.
 
-0.0.2. Thresholds can change in any 0.x release. Input is MapLibre style JSON. See [CHANGELOG.md](CHANGELOG.md).
+0.1.0. Thresholds can change in any 0.x release. Input is MapLibre style JSON. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

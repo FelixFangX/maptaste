@@ -7,6 +7,7 @@ import { isTaste, tastes } from '../../src/tastes.js';
 import type { StyleDoc, TasteName } from '../../src/types.js';
 import { markGallery, renderGallery } from './gallery.js';
 import { cityTheme, themeDelta, type CityTheme } from './theme.js';
+import { initToolkit } from './toolkit.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
 
@@ -465,11 +466,13 @@ function showSpecimen(kind: 'rainbow' | 'taste') {
   paintRamp(kind);
   runSpecimen();
 }
+const toolkit = initToolkit(taste);
 function selectTaste(id: TasteName) {
   taste = id;
   knobs = { ...defaultKnobs[id] };
   params.set('taste', id);
   syncChrome();
+  toolkit.update(id);
   setMode(false);
 }
 modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode === 'before')));

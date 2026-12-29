@@ -6,6 +6,7 @@ import { defaultKnobs, tasteRamp, tasteSpecimen, type TasteKnobs } from '../../s
 import { isTaste, tastes } from '../../src/tastes.js';
 import type { StyleDoc, TasteName } from '../../src/types.js';
 import { markGallery, renderGallery } from './gallery.js';
+import { applyDocumentLocale, resolveLang, saveLang, severityCopy, tr, type Lang } from './locale.js';
 import { cityTheme, themeDelta, type CityTheme } from './theme.js';
 import { initToolkit } from './toolkit.js';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -37,6 +38,8 @@ baseStyle.layers.splice(baseStyle.layers.indexOf(waterLayer) + 1, 0, {
 });
 
 const params = new URLSearchParams(location.search);
+let lang: Lang = resolveLang(location.search);
+saveLang(lang);
 let dark = params.get('theme') === 'dark';
 let before = params.get('mode') === 'before';
 const requested = params.get('taste');
@@ -73,7 +76,7 @@ function showPlaceError(error: unknown) {
   clearTimeout(statusTimer);
   placeError = true;
   status.hidden = false;
-  status.textContent = error instanceof Error ? error.message : 'Could not resolve place.';
+  status.textContent = error instanceof Error ? error.message : tr(lang, 'Could not resolve place.', '无法解析该地点。');
   statusTimer = setTimeout(() => { placeError = false; status.hidden = true; }, 4000);
 }
 function applyPlace(place: Place) {
@@ -81,7 +84,7 @@ function applyPlace(place: Place) {
   document.querySelector('.place-title')!.textContent = place.name;
   document.querySelector('#place-coords')!.textContent = `${Math.abs(place.center[1]).toFixed(4)}° ${place.center[1] < 0 ? 'S' : 'N'} / ${Math.abs(place.center[0]).toFixed(4)}° ${place.center[0] < 0 ? 'W' : 'E'}`;
   document.querySelector<HTMLElement>('.place-caption')!.hidden = false;
-  document.querySelector('.map-shell')!.setAttribute('aria-label', `Interactive ${place.name} building map`);
+  document.querySelector('.map-shell')!.setAttribute('aria-label', tr(lang, `Interactive ${place.name} building map`, `${place.name} 交互式建筑地图`));
   placeInput.value = place.query || place.name;
 }
 function updateUrl() {
@@ -97,19 +100,19 @@ async function resolvePlace(source: URLSearchParams = params, live = false) {
     if (source.has('ll')) {
       const parts = source.get('ll')!.split(',');
       const values = parts.map(Number);
-      if (parts.length !== 2 || parts.some(part => !part.trim()) || !values.every(Number.isFinite) || Math.abs(values[0]) > 180 || Math.abs(values[1]) > 90) throw new Error('Invalid coordinates.');
+      if (parts.length !== 2 || parts.some(part => !part.trim()) || !values.every(Number.isFinite) || Math.abs(values[0]) > 180 || Math.abs(values[1]) > 90) throw new Error(tr(lang, 'Invalid coordinates.', '坐标格式无效。'));
       center = [values[0], values[1]];
-      if (!source.get('place')?.trim()) name = 'Selected place';
+      if (!source.get('place')?.trim()) name = tr(lang, 'Selected place', '已选地点');
     } else if (source.has('place')) {
       const query = source.get('place')!.trim();
       const geocode = new URLSearchParams({ q: query });
       // Only an explicit ?lang= overrides script detection; do not forward <html lang>.
-      const lang = source.get('lang')?.trim();
-      if (lang) geocode.set('lang', lang.split(',')[0]!);
+      const queryLang = source.get('lang')?.trim();
+      if (queryLang) geocode.set('lang', queryLang.split(',')[0]!);
       const response = await fetch(`/api/geocode?${geocode}`);
-      if (!response.ok) throw new Error(response.status === 404 ? 'Place not found.' : 'Could not resolve place. Try again.');
-      const result = await response.json().catch(() => { throw new Error('Could not resolve place. Try again.'); });
-      if (result.ok !== true || !Number.isFinite(result.lng) || !Number.isFinite(result.lat) || Math.abs(result.lng) > 180 || Math.abs(result.lat) > 90 || typeof result.name !== 'string') throw new Error('Could not resolve place.');
+      if (!response.ok) throw new Error(response.status === 404 ? tr(lang, 'Place not found.', '未找到该地点。') : tr(lang, 'Could not resolve place. Try again.', '地点解析失败，请稍后重试。'));
+      const result = await response.json().catch(() => { throw new Error(tr(lang, 'Could not resolve place. Try again.', '地点解析失败，请稍后重试。')); });
+      if (result.ok !== true || !Number.isFinite(result.lng) || !Number.isFinite(result.lat) || Math.abs(result.lng) > 180 || Math.abs(result.lat) > 90 || typeof result.name !== 'string') throw new Error(tr(lang, 'Could not resolve place.', '无法解析该地点。'));
       center = [result.lng, result.lat]; name = result.name;
     }
     const number = (key: string, fallback: number, min: number, max: number) => {
@@ -194,7 +197,7 @@ function startMap(camera: { center: [number, number]; zoom: number; pitch: numbe
   });
   map.on('error', () => {
     status.hidden = false;
-    status.textContent = 'Map could not load. Check your connection and WebGL support.';
+    status.textContent = tr(lang, 'Map could not load. Check your connection and WebGL support.', '地图加载失败，请检查网络连接与 WebGL 支持。');
   });
   map.on('idle', () => { if (!placeError) status.hidden = true; });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -243,11 +246,15 @@ function updateStyle() {
   applied = next;
 }
 const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+function syncThemeButton() {
+  theme.textContent = dark ? tr(lang, 'Light', '浅色') : tr(lang, 'Dark', '深色');
+  theme.setAttribute('aria-label', dark ? tr(lang, 'Light theme', '浅色主题') : tr(lang, 'Dark theme', '深色主题'));
+  theme.setAttribute('aria-pressed', String(dark));
+}
 theme.addEventListener('click', () => {
   dark = !dark;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  theme.textContent = dark ? 'Light' : 'Dark';
-  theme.setAttribute('aria-pressed', String(dark));
+  syncThemeButton();
   params.set('theme', dark ? 'dark' : 'light');
   updateUrl();
   updateStyle();
@@ -379,7 +386,7 @@ function renderFindings(list: HTMLOListElement, input: HTMLTextAreaElement, item
     }
     const severity = document.createElement('span');
     severity.className = 'sev';
-    severity.textContent = finding.severity;
+    severity.textContent = lang === 'zh' ? (severityCopy[finding.severity] ?? finding.severity) : finding.severity;
     top.append(severity);
     const message = document.createElement('p');
     message.textContent = finding.message;
@@ -427,7 +434,7 @@ function showResult(score: HTMLElement, coverage: HTMLElement, list: HTMLOListEl
   } catch (error) {
     score.textContent = '—';
     coverage.textContent = '';
-    renderFindings(list, input, [{ id: '', severity: 'info', message: error instanceof Error ? error.message : 'Could not check style' }]);
+    renderFindings(list, input, [{ id: '', severity: 'info', message: error instanceof Error ? error.message : tr(lang, 'Could not check style', '无法检查该样式') }]);
   }
 }
 function runMapCheck() {
@@ -441,7 +448,7 @@ function runSpecimen() {
   catch {
     specimenScore.textContent = '—';
     specimenCoverage.textContent = '';
-    renderFindings(specimenFindings, specimenInput, [{ id: '', severity: 'info', message: 'Invalid JSON' }]);
+    renderFindings(specimenFindings, specimenInput, [{ id: '', severity: 'info', message: tr(lang, 'Invalid JSON', 'JSON 格式无效') }]);
     return;
   }
   showResult(specimenScore, specimenCoverage, specimenFindings, specimenInput, parsed);
@@ -466,7 +473,7 @@ function showSpecimen(kind: 'rainbow' | 'taste') {
   paintRamp(kind);
   runSpecimen();
 }
-const toolkit = initToolkit(taste);
+const toolkit = initToolkit(taste, lang);
 function selectTaste(id: TasteName) {
   taste = id;
   knobs = { ...defaultKnobs[id] };
@@ -475,12 +482,13 @@ function selectTaste(id: TasteName) {
   toolkit.update(id);
   setMode(false);
 }
-modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode === 'before')));
-specimenButtons.forEach(button => button.addEventListener('click', () => showSpecimen(button.dataset.specimen === 'rainbow' ? 'rainbow' : 'taste')));
-renderGallery(gallery, taste, id => {
+const onGallerySelect = (id: TasteName) => {
   selectTaste(id);
   document.querySelector('#showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+};
+modeButtons.forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode === 'before')));
+specimenButtons.forEach(button => button.addEventListener('click', () => showSpecimen(button.dataset.specimen === 'rainbow' ? 'rainbow' : 'taste')));
+renderGallery(gallery, taste, onGallerySelect, lang);
 for (const input of [knobClasses, knobLabelSize, knobLabels, knobLine]) {
   input.addEventListener('input', () => {
     knobs = {
@@ -552,9 +560,37 @@ copyButton.addEventListener('click', async () => {
       fallback.remove();
     } catch { copied = false; }
   }
-  copyButton.textContent = copied ? 'Copied' : 'Copy failed';
+  copyButton.textContent = copied ? tr(lang, 'Copied', '已复制') : tr(lang, 'Copy failed', '复制失败');
   clearTimeout(copyTimer);
-  copyTimer = setTimeout(() => { copyButton.textContent = 'Copy style'; }, 1600);
+  copyTimer = setTimeout(() => { copyButton.textContent = tr(lang, 'Copy style', '复制样式'); }, 1600);
+});
+const langToggle = document.querySelector<HTMLAnchorElement>('#language');
+function syncLangToggle() {
+  if (!langToggle) return;
+  const nextLang: Lang = lang === 'zh' ? 'en' : 'zh';
+  const nextURL = new URL(location.href);
+  nextURL.searchParams.set('lang', nextLang);
+  langToggle.href = nextURL.pathname + nextURL.search + nextURL.hash;
+  langToggle.textContent = nextLang === 'zh' ? '中文' : 'EN';
+  langToggle.lang = nextLang;
+}
+function applyLocale() {
+  applyDocumentLocale(lang);
+  syncLangToggle();
+  syncThemeButton();
+  renderGallery(gallery, taste, onGallerySelect, lang);
+  toolkit.setLang(lang);
+  document.querySelector('.map-shell')?.setAttribute('aria-label', tr(lang, `Interactive ${view.name} building map`, `${view.name} 交互式建筑地图`));
+  runMapCheck();
+  runSpecimen();
+}
+langToggle?.addEventListener('click', event => {
+  event.preventDefault();
+  lang = lang === 'zh' ? 'en' : 'zh';
+  saveLang(lang);
+  params.set('lang', lang);
+  updateUrl();
+  applyLocale();
 });
 const status = document.querySelector<HTMLElement>('#map-status')!;
 const localDev = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -565,7 +601,7 @@ async function beginSession() {
   } catch {
     if (localDev) { sessionGranted = true; await resolvePlace(); return; }
     status.hidden = false;
-    status.textContent = 'Could not connect. Check your connection and try again.';
+    status.textContent = tr(lang, 'Could not connect. Check your connection and try again.', '无法连接服务，请检查网络后重试。');
     return;
   }
   if (localDev && response.status === 404) { sessionGranted = true; await resolvePlace(); return; }
@@ -577,14 +613,13 @@ async function beginSession() {
   }
   status.hidden = false;
   status.textContent = response.status === 429
-    ? 'Daily demo limit reached. Try again after UTC reset.'
-    : 'Could not start the demo. Check your connection and try again.';
+    ? tr(lang, 'Daily demo limit reached. Try again after UTC reset.', '今日演示额度已用完，请于 UTC 零点重置后再试。')
+    : tr(lang, 'Could not start the demo. Check your connection and try again.', '演示初始化失败，请检查网络后重试。');
 }
 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-theme.textContent = dark ? 'Light' : 'Dark';
-theme.setAttribute('aria-pressed', String(dark));
 syncModeButtons();
 syncChrome();
 setMode(before);
 showSpecimen('taste');
+applyLocale();
 void beginSession();

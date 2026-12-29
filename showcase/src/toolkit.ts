@@ -2,6 +2,7 @@ import badStyle from '../../test/fixtures/bad-style.json';
 import { classifyChoropleth, type ClassificationMethod } from '../../src/classify.js';
 import { fixTaste, type FixChange } from '../../src/fix.js';
 import type { StyleDoc, TasteName } from '../../src/types.js';
+import { tr, type Lang } from './locale.js';
 
 // Skewed urban density sample (persons/ha) — exercises Jenks vs Quantile vs Equal differences.
 const SAMPLE_VALUES = [4, 8, 12, 15, 22, 29, 41, 58, 95, 140, 210, 380] as const;
@@ -68,10 +69,12 @@ function renderSwatches(container: HTMLElement, colors: readonly string[]) {
 
 export interface ToolkitController {
   update(taste: TasteName): void;
+  setLang(lang: Lang): void;
 }
 
-export function initToolkit(initialTaste: TasteName): ToolkitController {
+export function initToolkit(initialTaste: TasteName, initialLang: Lang = 'en'): ToolkitController {
   let currentTaste: TasteName = initialTaste;
+  let currentLang: Lang = initialLang;
   let method: ClassificationMethod = 'jenks';
   let classes = 5;
 
@@ -101,7 +104,11 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
 
     fixBeforeScore.textContent = String(result.before.score);
     fixAfterScore.textContent = String(result.after.score);
-    fixCount.textContent = `${result.applied.length} ${result.applied.length === 1 ? 'fix' : 'fixes'} applied`;
+    fixCount.textContent = tr(
+      currentLang,
+      `${result.applied.length} ${result.applied.length === 1 ? 'fix' : 'fixes'} applied`,
+      `已应用 ${result.applied.length} 项修复`,
+    );
 
     renderSwatches(fixBeforeRamp, extractRampColors(input));
     renderSwatches(fixAfterRamp, extractRampColors(result.style));
@@ -114,14 +121,22 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
     fixBeforeLabel.style.background = beforeBg;
     fixBeforeLabel.style.color = beforeLabel.color;
     fixBeforeLabel.style.textShadow = 'none';
-    fixBeforeLabel.textContent = `Aa · ${beforeLabel.color} on ${beforeBg}`;
+    fixBeforeLabel.textContent = tr(
+      currentLang,
+      `Aa · ${beforeLabel.color} on ${beforeBg}`,
+      `注记 Aa · ${beforeLabel.color} / 底色 ${beforeBg}`,
+    );
 
     fixAfterLabel.style.background = afterBg;
     fixAfterLabel.style.color = afterLabel.color;
     fixAfterLabel.style.textShadow = afterLabel.halo
       ? `0 0 2px ${afterLabel.halo}, 0 0 2px ${afterLabel.halo}`
       : 'none';
-    fixAfterLabel.textContent = `Aa · ${afterLabel.color} on ${afterBg}`;
+    fixAfterLabel.textContent = tr(
+      currentLang,
+      `Aa · ${afterLabel.color} on ${afterBg}`,
+      `注记 Aa · ${afterLabel.color} / 底色 ${afterBg}`,
+    );
 
     fixChanges.replaceChildren();
     for (const item of groupChanges(result.applied)) {
@@ -135,7 +150,7 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
       if (item.count > 1) {
         const badge = document.createElement('span');
         badge.className = 'fix-badge';
-        badge.textContent = `×${item.count} layers`;
+        badge.textContent = tr(currentLang, `×${item.count} layers`, `×${item.count} 个图层`);
         head.append(badge);
       } else {
         const path = document.createElement('code');
@@ -167,8 +182,11 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
       property: SAMPLE_PROPERTY,
     });
 
-    classifyStats.textContent =
-      `n=${result.stats.count} · min=${result.stats.min} · median=${result.stats.median} · max=${result.stats.max} · skew=${result.stats.skewness}`;
+    classifyStats.textContent = tr(
+      currentLang,
+      `n=${result.stats.count} · min=${result.stats.min} · median=${result.stats.median} · max=${result.stats.max} · skew=${result.stats.skewness}`,
+      `样本 n=${result.stats.count} · 最小 ${result.stats.min} · 中位 ${result.stats.median} · 最大 ${result.stats.max} · 偏度 ${result.stats.skewness}`,
+    );
 
     renderSwatches(classifyRamp, result.colors);
 
@@ -232,10 +250,10 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
     } catch {
       copied = false;
     }
-    classifyCopy.textContent = copied ? 'Copied' : 'Copy';
+    classifyCopy.textContent = copied ? tr(currentLang, 'Copied', '已复制') : tr(currentLang, 'Copy', '复制');
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => {
-      classifyCopy.textContent = 'Copy';
+      classifyCopy.textContent = tr(currentLang, 'Copy', '复制');
     }, 1500);
   });
 
@@ -244,6 +262,12 @@ export function initToolkit(initialTaste: TasteName): ToolkitController {
       currentTaste = taste;
       renderFix(taste);
       renderClassify(taste);
+    },
+    setLang(lang: Lang) {
+      currentLang = lang;
+      classifyCopy.textContent = tr(currentLang, 'Copy', '复制');
+      renderFix(currentTaste);
+      renderClassify(currentTaste);
     },
   };
 

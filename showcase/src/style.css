@@ -113,6 +113,9 @@ header nav a:hover{color:var(--accent)}
 .knob[data-over] output{color:var(--accent)}
 .eyebrow{font:500 .7rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .85rem}
 h1{font:400 clamp(2.6rem,5vw,4.4rem)/.95 'Instrument Serif',Georgia,serif;letter-spacing:-.035em;margin:0 0 .7rem;text-wrap:balance}
+h1 em{font-style:italic;color:var(--accent)}
+html[lang="zh-CN"] h1{line-height:1.18;letter-spacing:-.01em}
+html[lang="zh-CN"] h1 em{font-style:normal}
 .lead{color:var(--muted);font-size:1.0625rem;line-height:1.55;max-width:40rem;margin:0 0 .9rem}
 .btn{display:inline-flex;align-items:center;gap:1.5rem;min-height:52px;padding:0 1.5rem 0 1.25rem;border-radius:999px;background:linear-gradient(180deg,#292827,#171716);color:#f4f5f7;font:500 .8125rem/1 var(--mono);letter-spacing:.04em;border:1px solid transparent}
 .btn:hover{border-color:var(--accent);box-shadow:0 0 0 3px #8fb3e62a}

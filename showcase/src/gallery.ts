@@ -1,6 +1,7 @@
 import { rainbowScale } from '../../src/specimens.js';
 import { signatureRamp, tasteNames, tastes } from '../../src/tastes.js';
 import type { TasteName } from '../../src/types.js';
+import { tasteCopy, tr, type Lang } from './locale.js';
 
 function bars(colors: readonly string[], label: string): HTMLElement {
   const mini = document.createElement('span');
@@ -19,7 +20,12 @@ function bars(colors: readonly string[], label: string): HTMLElement {
   return mini;
 }
 
-export function renderGallery(root: HTMLElement, selected: TasteName, onSelect: (id: TasteName) => void) {
+export function renderGallery(
+  root: HTMLElement,
+  selected: TasteName,
+  onSelect: (id: TasteName) => void,
+  lang: Lang = 'en',
+) {
   root.replaceChildren();
   for (const id of tasteNames) {
     const taste = tastes[id];
@@ -30,13 +36,17 @@ export function renderGallery(root: HTMLElement, selected: TasteName, onSelect: 
     card.setAttribute('aria-pressed', String(id === selected));
     const pair = document.createElement('span');
     pair.className = 'pair';
-    pair.append(bars(rainbowScale, 'Before'), bars(signatureRamp(taste), 'After'));
+    pair.append(
+      bars(rainbowScale, tr(lang, 'Before', '调整前')),
+      bars(signatureRamp(taste), tr(lang, 'After', '调整后')),
+    );
     const name = document.createElement('span');
     name.className = 'taste-id';
     name.textContent = taste.id;
+    const localized = lang === 'zh' ? tasteCopy[id] : undefined;
     const school = document.createElement('span');
     school.className = 'taste-school';
-    school.textContent = taste.school;
+    school.textContent = localized ? localized[0] : taste.school;
     const grammar = document.createElement('span');
     grammar.className = 'grammar';
     grammar.setAttribute('aria-hidden', 'true');
@@ -55,7 +65,7 @@ export function renderGallery(root: HTMLElement, selected: TasteName, onSelect: 
     grammar.append(stroke, marks);
     const chips = document.createElement('span');
     chips.className = 'taste-chips';
-    chips.textContent = taste.chips;
+    chips.textContent = localized ? localized[1] : taste.chips;
     card.append(pair, grammar, name, school, chips);
     card.addEventListener('click', () => onSelect(id));
     root.append(card);

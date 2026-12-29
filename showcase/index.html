@@ -20,31 +20,32 @@
   <meta name="twitter:image" content="https://maptaste.ledring.dev/og.png">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
   <div id="app">
     <header>
       <a href="https://ledring.dev/" class="brand">MapTaste</a>
       <nav aria-label="LEDRING family">
-        <a href="https://ledring.dev/tools/">Tools</a>
-        <a href="https://ledring.dev/projects/">Projects</a>
-        <a href="https://ledring.dev/notes/">Notes</a>
+        <a href="https://ledring.dev/tools/" data-i18n="navTools">Tools</a>
+        <a href="https://ledring.dev/projects/" data-i18n="navProjects">Projects</a>
+        <a href="https://ledring.dev/notes/" data-i18n="navNotes">Notes</a>
         <a href="https://dashtaste.ledring.dev/">DashTaste ↗</a>
         <a href="https://github.com/FelixFangX/maptaste">GitHub ↗</a>
-        <a href="https://ledring.dev/">Home ↗</a>
+        <a href="https://ledring.dev/" data-i18n="navHome">Home ↗</a>
+        <a id="language" href="?lang=zh" lang="zh">中文</a>
         <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false">Dark</button>
       </nav>
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="title">
-        <p class="eyebrow">MapTaste</p>
-        <h1 id="title">Pick a taste. Not a palette.</h1>
-        <p class="lead">Agents ship the same default MapLibre look everywhere. Choose a named school and check the style against it.</p>
+        <p class="eyebrow" data-i18n="heroEyebrow">MapTaste</p>
+        <h1 id="title" data-i18n="heroTitle">Pick a taste. Not a palette.</h1>
+        <p class="lead" data-i18n="heroLead">Agents ship the same default MapLibre look everywhere. Choose a named school and check the style against it.</p>
         <p class="cta"><code id="cta">npx maptaste check style.json --taste ink-paper</code></p>
         <div id="gallery" class="catalog" role="group" aria-label="Tastes"></div>
       </section>
       <section id="showcase" aria-labelledby="showcase-title">
         <div class="showcase-heading">
-          <h2 id="showcase-title">Live study · <span id="study-taste">ink-paper</span></h2>
+          <h2 id="showcase-title"><span data-i18n="studyLabel">Live study</span> · <span id="study-taste">ink-paper</span></h2>
       <div class="controls" role="group" aria-label="Map controls">
         <form id="place-control" class="place-control" role="search">
           <input id="place" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="120" aria-label="Place" placeholder="Place / 地点" lang="und">
@@ -58,10 +59,10 @@
           </div>
         </form>
         <div class="mode-control" role="group" aria-label="Before and after">
-          <button type="button" data-mode="before" aria-pressed="false">Before</button>
-          <button type="button" data-mode="after" aria-pressed="true">After</button>
+          <button type="button" data-mode="before" aria-pressed="false" data-i18n="modeBefore">Before</button>
+          <button type="button" data-mode="after" aria-pressed="true" data-i18n="modeAfter">After</button>
         </div>
-        <button id="copy-style" type="button">Copy style</button>
+        <button id="copy-style" type="button" data-i18n="copyStyle">Copy style</button>
       </div>
         </div>
       <div class="stage">
@@ -73,29 +74,29 @@
       <aside class="check" aria-label="Style on this map">
         <div class="check-top">
           <div>
-            <p class="check-kicker">Style on this map</p>
+            <p class="check-kicker" data-i18n="checkKicker">Style on this map</p>
             <p class="check-score"><span id="score">—</span><span>/100</span></p>
           </div>
         </div>
         <p id="map-coverage" class="coverage"></p>
         <div class="knobs">
           <label class="knob">
-            <span>Classes</span>
+            <span data-i18n="knobClasses">Classes</span>
             <span class="knob-range"><input id="knob-classes" type="range" min="3" max="8" step="1" value="3" aria-label="Classes"></span>
             <output id="out-classes" for="knob-classes">3</output>
           </label>
           <label class="knob">
-            <span>Size</span>
+            <span data-i18n="knobSize">Size</span>
             <span class="knob-range"><input id="knob-label-size" type="range" min="11" max="28" step="1" value="14" aria-label="Label size"></span>
             <output id="out-label-size" for="knob-label-size">14</output>
           </label>
           <label class="knob">
-            <span>Labels</span>
+            <span data-i18n="knobLabels">Labels</span>
             <span class="knob-range"><input id="knob-labels" type="range" min="1" max="8" step="1" value="4" aria-label="Labels"></span>
             <output id="out-labels" for="knob-labels">4</output>
           </label>
           <label class="knob">
-            <span>Stroke</span>
+            <span data-i18n="knobStroke">Stroke</span>
             <span class="knob-range"><input id="knob-line" type="range" min="0.4" max="4" step="0.1" value="0.8" aria-label="Stroke"></span>
             <output id="out-line" for="knob-line">0.8</output>
           </label>
@@ -107,15 +108,15 @@
       </section>
       <section id="specimen" aria-labelledby="specimen-title">
         <div class="specimen-heading">
-          <h2 id="specimen-title">Style specimen</h2>
-          <p class="specimen-note">Not drawn on the map. This score checks the JSON below and nothing else.</p>
+          <h2 id="specimen-title" data-i18n="specimenTitle">Style specimen</h2>
+          <p class="specimen-note" data-i18n="specimenNote">Not drawn on the map. This score checks the JSON below and nothing else.</p>
         </div>
         <div class="specimen-body">
           <div class="specimen-read">
             <div class="check-top">
               <p class="check-score"><span id="specimen-score">—</span><span>/100</span></p>
               <div class="fixture-control" role="group" aria-label="Specimen">
-                <button type="button" data-specimen="rainbow">Rainbow</button>
+                <button type="button" data-specimen="rainbow" data-i18n="specimenRainbow">Rainbow</button>
                 <button type="button" data-specimen="taste">ink-paper</button>
               </div>
               <div id="ramp" class="ramp" hidden></div>
@@ -128,16 +129,16 @@
       </section>
       <section id="toolkit" aria-labelledby="toolkit-title">
         <div class="toolkit-heading">
-          <p class="eyebrow">CLI &amp; MCP · v0.1.0</p>
-          <h2 id="toolkit-title">Autofix &amp; choropleth binning</h2>
-          <p class="specimen-note">Deterministic repairs and statistical class breaks for the selected taste — running live in this page using the same engine as the CLI and MCP server.</p>
+          <p class="eyebrow" data-i18n="toolkitEyebrow">CLI &amp; MCP · v0.1.0</p>
+          <h2 id="toolkit-title" data-i18n="toolkitTitle">Autofix &amp; choropleth binning</h2>
+          <p class="specimen-note" data-i18n="toolkitNote">Deterministic repairs and statistical class breaks for the selected taste — running live in this page using the same engine as the CLI and MCP server.</p>
         </div>
         <div class="toolkit-grid">
           <article class="toolkit-card" aria-labelledby="fix-title">
             <div class="toolkit-card-head">
               <div>
                 <p class="check-kicker">maptaste fix · fix_taste</p>
-                <h3 id="fix-title">Deterministic autofix</h3>
+                <h3 id="fix-title" data-i18n="fixTitle">Deterministic autofix</h3>
               </div>
               <div class="score-shift" aria-label="Score before and after autofix">
                 <span id="fix-before-score">—</span>
@@ -146,15 +147,15 @@
                 <span class="score-denom">/100</span>
               </div>
             </div>
-            <p class="toolkit-sub">Real output on <code>test/fixtures/bad-style.json</code> · <span id="fix-count">—</span></p>
+            <p class="toolkit-sub"><span data-i18n="fixSubPrefix">Real output on</span> <code>test/fixtures/bad-style.json</code> · <span id="fix-count">—</span></p>
             <div class="compare-pair">
               <div class="compare-col">
-                <span class="mini-label">Before · rainbow slop</span>
+                <span class="mini-label" data-i18n="fixBeforeLabel">Before · rainbow slop</span>
                 <div id="fix-before-ramp" class="bars" aria-label="Before fill color ramp"></div>
                 <span id="fix-before-label" class="label-chip"></span>
               </div>
               <div class="compare-col">
-                <span class="mini-label">After · taste plate</span>
+                <span class="mini-label" data-i18n="fixAfterLabel">After · taste plate</span>
                 <div id="fix-after-ramp" class="bars" aria-label="After fill color ramp"></div>
                 <span id="fix-after-label" class="label-chip"></span>
               </div>
@@ -166,13 +167,13 @@
             <div class="toolkit-card-head">
               <div>
                 <p class="check-kicker">maptaste classify · classify_choropleth</p>
-                <h3 id="classify-title">Choropleth binning</h3>
+                <h3 id="classify-title" data-i18n="classifyTitle">Choropleth binning</h3>
               </div>
               <div class="classify-controls">
                 <div class="fixture-control" role="group" aria-label="Classification method">
-                  <button type="button" data-classify-method="jenks" aria-pressed="true">Jenks</button>
-                  <button type="button" data-classify-method="quantile" aria-pressed="false">Quantile</button>
-                  <button type="button" data-classify-method="equal" aria-pressed="false">Equal</button>
+                  <button type="button" data-classify-method="jenks" aria-pressed="true" data-i18n="methodJenks">Jenks</button>
+                  <button type="button" data-classify-method="quantile" aria-pressed="false" data-i18n="methodQuantile">Quantile</button>
+                  <button type="button" data-classify-method="equal" aria-pressed="false" data-i18n="methodEqual">Equal</button>
                 </div>
                 <div class="fixture-control" role="group" aria-label="Class count">
                   <button type="button" data-classify-classes="4" aria-pressed="false">4</button>
@@ -187,8 +188,8 @@
             <p id="classify-warnings" class="classify-warn" hidden></p>
             <div class="expr-box">
               <div class="expr-head">
-                <span class="mini-label">MapLibre step expression</span>
-                <button id="copy-classify" type="button">Copy</button>
+                <span class="mini-label" data-i18n="exprLabel">MapLibre step expression</span>
+                <button id="copy-classify" type="button" data-i18n="copyExpr">Copy</button>
               </div>
               <pre><code id="classify-expr"></code></pre>
             </div>
@@ -196,7 +197,7 @@
           </article>
         </div>
       </section>
-      <footer><span>A little perspective changes everything.</span><span>Built with MapLibre</span></footer>
+      <footer><span data-i18n="footerQuote">A little perspective changes everything.</span><span data-i18n="footerBuilt">Built with MapLibre</span></footer>
     </main>
   </div>
   <script type="module" src="/src/main.ts"></script>
